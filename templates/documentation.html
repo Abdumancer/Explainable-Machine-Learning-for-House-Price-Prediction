@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Walkthrough — XAI House Price Prediction</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .doc-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1rem 5rem;
+        }
+
+        .notebook-cell {
+            margin-bottom: 2.5rem;
+            animation: fadeUp 0.6s ease-out both;
+        }
+
+        .cell-markdown {
+            padding: 1.5rem 2.5rem;
+            line-height: 1.8;
+            color: var(--text-1);
+        }
+
+        .cell-markdown h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cell-markdown h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .cell-markdown h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-top: 2rem;
+            margin-bottom: 0.8rem;
+            color: var(--text-1);
+        }
+
+        .cell-markdown p {
+            margin-bottom: 1.2rem;
+            font-size: 1.05rem;
+            text-align: justify;
+        }
+
+        .cell-markdown ul {
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+        }
+
+        .cell-markdown li {
+            margin-bottom: 0.6rem;
+            font-size: 1.05rem;
+        }
+
+        .cell-markdown strong {
+            color: #fff;
+        }
+
+        .cell-code {
+            background: #111827;
+            border-radius: var(--radius-sm);
+            padding: 1.2rem;
+            margin: 1rem 2.5rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: #e5e7eb;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .cell-code::before {
+            content: "In [ ]:";
+            position: absolute;
+            left: -60px;
+            top: 1.2rem;
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .cell-output {
+            margin: 1rem 2.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            padding: 2rem;
+        }
+
+        .cell-output-img {
+            max-width: 65%;
+            height: auto;
+            border-radius: 6px;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: zoom-in;
+            transition: transform 0.2s;
+        }
+
+        .cell-output-img:hover {
+            transform: scale(1.02);
+        }
+
+        .img-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 90%;
+            margin: 0 auto;
+        }
+
+        .img-grid .cell-output-img {
+            max-width: 100%;
+        }
+
+        .keyword {
+            color: #818cf8;
+            font-weight: 600;
+        }
+
+        .comment {
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .string {
+            color: #34d399;
+        }
+
+        .function {
+            color: #fbbf24;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: rgba(79, 142, 247, 0.1);
+            color: var(--accent);
+            margin-right: 8px;
+            border: 1px solid rgba(79, 142, 247, 0.2);
+        }
+
+        @media (max-width: 800px) {
+            .cell-code::before {
+                display: none;
+            }
+
+            .cell-markdown,
+            .cell-code,
+            .cell-output {
+                margin: 1rem 0;
+                padding: 1rem;
+            }
+
+            .cell-output-img {
+                max-width: 90%;
+            }
+
+            .img-grid {
+                grid-template-columns: 1fr;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="app-wrapper">
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-area">
+                    <div class="logo-mark">⚡</div>
+                    <div class="logo-text-block">
+                        <span class="logo-brand">XAI Project</span>
+                        <span class="logo-tagline">Documentation & Walkthrough</span>
+                    </div>
+                </div>
+                <nav class="header-nav">
+                    <a class="nav-link" href="/">Dashboard</a>
+                    <a class="nav-link" href="/analytics">Analytics</a>
+                    <a class="nav-link nav-link-active" href="/documentation">Documentation</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button class="theme-toggle" id="theme-toggle">🌙</button>
+            </div>
+        </header>
+
+        <div class="doc-wrapper">
+
+            <!-- CELL 1: TITLE -->
+            <div class="notebook-cell" style="animation-delay: 0.1s">
+                <div class="cell-markdown">
+                    <h1>Boston House Price Prediction: An XAI Approach</h1>
+                    <p>Artificial Intelligence and Machine Learning models are revolutionizing critical sectors such as
+                        finance, healthcare, autonomous driving, and real estate. However, the "Black Box" nature of
+                        these models—the inability to understand how decisions are made—poses a significant barrier to
+                        trust and regulatory compliance. It is as critical for a model to explain <strong>why</strong>
+                        it made a specific prediction as it is for the prediction to be accurate.</p>
+                    <p>In this graduation project, we have blended traditional machine learning models with modern
+                        "eXplainable AI" (XAI) techniques to develop a transparent and reliable house price prediction
+                        system. We do not just provide a price prediction; we visualize the underlying mathematical
+                        reasons—which features increased or decreased the price—to the user.</p>
+                    <div style="display:flex; gap:10px; margin-top:1.5rem; flex-wrap: wrap;">
+                        <span class="tag">Scikit-Learn</span>
+                        <span class="tag">TensorFlow (Keras)</span>
+                        <span class="tag">SHAP</span>
+                        <span class="tag">LIME</span>
+                        <span class="tag">FastAPI</span>
+                        <span class="tag">Bayesian Optimization</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CELL 2: DATA LOADING -->
+            <div class="notebook-cell" style="animation-delay: 0.2s">
+                <div class="cell-markdown">
+                    <h2>1. Dataset and Preprocessing</h2>
+                    <p>In our project, we used the "Boston Housing" dataset, a standard benchmark in the literature. Our
+                        goal is to predict the median value of homes (MEDV) by analyzing socioeconomic and environmental
+                        factors in the area. The dataset has 13 different independent variables. Some of these are:</p>
+                    <ul>
+                        <li><strong>RM (Number of Rooms):</strong> The average number of rooms in the house. Generally
+                            directly proportional to price.</li>
+                        <li><strong>LSTAT (Low Income Rate):</strong> The percentage of lower status population in the
+                            area. Inversely proportional to price.</li>
+                        <li><strong>CRIM (Crime Rate):</strong> Per capita crime rate by town.</li>
+                        <li><strong>PTRATIO (Pupil-Teacher Ratio):</strong> Reflects the quality of schools in the area.
+                        </li>
+                    </ul>
+                    <p>To ensure our models are not negatively affected by data on different scales, we standardized all
+                        data using <code>StandardScaler</code>. We also performed an 80% training and 20% test split to
+                        measure the model's performance on unseen data.</p>
+                </div>
+                <div class="cell-code">
+                    <span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+                    <span class="keyword">from</span> sklearn.model_selection <span class="keyword">import</span>
+                    train_test_split
+                    <span class="keyword">from</span> sklearn.preprocessing <span class="keyword">import</span>
+                    StandardScaler
+
+                    <span class="comment"># Loading the dataset</span>
+                    df = pd.read_csv(<span class="string">'boston.csv'</span>)
+                    X = df.drop(<span class="string">'MEDV'</span>, axis=<span class="string">1</span>)
+                    y = df[<span class="string">'MEDV'</span>]
+
+                    <span class="comment"># Training and Test Split (80% Train, 20% Test)</span>
+                    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=<span class="string">0.2</span>,
+                    random_state=<span class="string">42</span>)
+
+                    <span class="comment"># Feature Standardization (Z-Score Normalization)</span>
+                    scaler = StandardScaler()
+                    X_train_scaled = scaler.fit_transform(X_train)
+                </div>
+            </div>
+
+            <!-- CELL 3: EDA -->
+            <div class="notebook-cell" style="animation-delay: 0.3s">
+                <div class="cell-markdown">
+                    <h2>2. Exploratory Data Analysis (EDA)</h2>
+                    <p>Understanding the hidden patterns and anomalies in the data before feeding it to the model is a
+                        critical step. During our Exploratory Data Analysis process, we used correlation matrices,
+                        distribution plots (histograms), and scatter plots.</p>
+                    <p>The correlation matrix below shows the mathematical relationship between features and the target
+                        variable (price). For example, we can clearly see a high positive correlation between <strong>RM
+                            (number of rooms)</strong> and price, and a strong negative correlation between
+                        <strong>LSTAT (low income rate)</strong> and price. This matrix is also vital for detecting
+                        multicollinearity issues between features.</p>
+                </div>
+                <div class="cell-output">
+                    <img src="/results/eda/correlation_matrix.png" class="cell-output-img" alt="Correlation Matrix">
+                </div>
+            </div>
+
+            <!-- CELL 4: MODELING -->
+            <div class="notebook-cell" style="animation-delay: 0.4s">
+                <div class="cell-markdown">
+                    <h2>3. Multi-Model Architecture</h2>
+                    <p>To analyze the behavior of different algorithms on the same dataset and establish the structure
+                        that generalizes best, we integrated four fundamental machine learning and deep learning
+                        algorithms into the project:</p>
+                    <ul>
+                        <li><strong>Linear Regression:</strong> Our baseline model, which is simple and transparent but
+                            insufficient for capturing complex/non-linear relationships in the data.</li>
+                        <li><strong>Random Forest:</strong> A "Bagging" method based on the collective decision of
+                            multiple decision trees. It is resistant to overfitting.</li>
+                        <li><strong>XGBoost:</strong> Works on the principle of Gradient Boosting. It creates sequential
+                            trees by learning from errors. It is currently one of the most powerful algorithms accepted
+                            as an industry standard for tabular data.</li>
+                        <li><strong>Neural Networks:</strong> Our deep learning model that can learn very complex and
+                            abstract features in data using hidden layers and activation functions (ReLU).</li>
+                    </ul>
+                </div>
+                <div class="cell-code">
+                    <span class="keyword">from</span> sklearn.ensemble <span class="keyword">import</span>
+                    RandomForestRegressor
+                    <span class="keyword">import</span> xgboost <span class="keyword">as</span> xgb
+
+                    <span class="comment"># Hyperparameters of the champion XGBoost model</span>
+                    model = xgb.XGBRegressor(
+                    n_estimators=<span class="string">200</span>,
+                    max_depth=<span class="string">5</span>,
+                    learning_rate=<span class="string">0.1</span>,
+                    subsample=<span class="string">0.8</span>,
+                    random_state=<span class="string">42</span>
+                    )
+                    model.fit(X_train_scaled, y_train)
+                </div>
+            </div>
+
+            <!-- CELL 5: HYPERPARAMETER TUNING -->
+            <div class="notebook-cell" style="animation-delay: 0.5s">
+                <div class="cell-markdown">
+                    <h2>4. Hyperparameter Optimization (Bayesian Optimization)</h2>
+                    <p>The performance of machine learning models largely depends on the parameters used. In this
+                        project, we used <strong>Bayesian Optimization</strong> (via <code>BayesSearchCV</code>), a much
+                        smarter and more efficient method than traditional "Grid Search" or completely "Random Search".
+                    </p>
+                    <p>Bayesian optimization learns from the results of previous trials (probabilistic surrogate model)
+                        and selects the next trial with logical predictions. This saved CPU power while allowing us to
+                        reach optimum or near-optimum hyperparameters much faster. In the graph below, you can see the
+                        differences in error rate (RMSE) and processing time between Random Search and Bayes Search.</p>
+                </div>
+                <div class="cell-output">
+                    <img src="/results/tuning/optimization_comparison_methods.png" class="cell-output-img"
+                        alt="Tuning Comparison">
+                </div>
+            </div>
+
+            <!-- CELL 6: XAI THEORY -->
+            <div class="notebook-cell" style="animation-delay: 0.6s">
+                <div class="cell-markdown">
+                    <h2>5. eXplainable AI (XAI) Deep Dive</h2>
+                    <p>The project's greatest promise and industrial value lies in the XAI module. Although complex
+                        neural networks and boosting models reach high accuracy rates, they cannot explain how they make
+                        their decisions. To overcome this "Black Box" problem, we applied two different XAI frameworks,
+                        global and local:</p>
+
+                    <h3>Global Interpretability: SHAP (SHapley Additive exPlanations)</h3>
+                    <p>SHAP is based on Nobel prize-winning game theory concepts (Shapley Values). It examines the
+                        effect of features on model output on a global scale. In the graph below, we see which features
+                        the XGBoost model prioritizes. Red dots represent high values of the relevant feature, and blue
+                        dots represent low values. A high (red) value of LSTAT (poverty) pulls the house's value
+                        strongly to the left (negative).</p>
+                </div>
+                <div class="cell-output">
+                    <img src="/results/interpretability/xgboost_shap_summary.png" class="cell-output-img"
+                        alt="SHAP Summary">
+                </div>
+                <div class="cell-markdown">
+                    <h3>Local Interpretability: LIME (Local Interpretable Model-agnostic Explanations)</h3>
+                    <p>While the global perspective gives the general picture, it is not enough to explain why the price
+                        of a specific house entered by a single customer came out that way. This is where
+                        <strong>LIME</strong> comes in. LIME trains a simple, linear surrogate model that mimics the
+                        behavior of the complex model around that specific data point (for example, the house you
+                        entered). Thus, it offers completely individual and local explanations such as <i>"The biggest
+                            reason your house's price came out this way is that the number of rooms is 8 (+$40,000) and
+                            the crime rate is very low (+$12,000)"</i>.</p>
+                </div>
+                <div class="cell-output">
+                    <img src="/results/interpretability/xgboost_lime_barplot.png" class="cell-output-img"
+                        alt="LIME Barplot">
+                </div>
+            </div>
+
+            <!-- CELL 7: DIAGNOSTICS -->
+            <div class="notebook-cell" style="animation-delay: 0.7s">
+                <div class="cell-markdown">
+                    <h2>6. Model Diagnostics and Performance Validation</h2>
+                    <p>For our models to be considered reliable in academia and the real world, we need to look not only
+                        at success metrics (R², RMSE) but also at the characteristics of the errors. We examined whether
+                        the models overfit and whether the errors were randomly distributed through Residual Analysis
+                        and Learning Curves.</p>
+                    <p>The graph on the left below shows the residuals against the predicted values. The distribution of
+                        these points symmetrically and without patterns around the zero line is an indication that the
+                        model does not have a systematic bias. The learning curve on the right proves how the model
+                        learns as more data arrives, and whether the gap between training and validation error closes.
+                    </p>
+                </div>
+                <div class="cell-output">
+                    <div class="img-grid">
+                        <img src="/results/evaluation/xgboost_residual_analysis.png" class="cell-output-img"
+                            alt="Residuals Analysis">
+                        <img src="/results/evaluation/xgboost_learning_curve.png" class="cell-output-img"
+                            alt="Learning Curve">
+                    </div>
+                </div>
+            </div>
+
+            <!-- CELL 8: CONCLUSION -->
+            <div class="notebook-cell" style="animation-delay: 0.8s">
+                <div class="cell-markdown">
+                    <h2>7. Project Results and Conclusion</h2>
+                    <p>As a result of this project, we not only developed a high-accuracy (Champion Model:
+                        <strong>XGBoost, R² ~ 91.2%</strong>) prediction engine; we also transformed this engine into an
+                        interactive, live, and completely transparent platform by integrating it with modern web
+                        technologies.</p>
+                    <p>Our project proves that artificial intelligence does not just have to be a black box; when the
+                        right techniques (LIME, SHAP) are used, the decisions of complex deep learning or boosting
+                        models can also be brought to a logic and transparency that the human mind can understand. This
+                        transparency is the cornerstone of trust and human-machine collaboration.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <footer class="app-footer">
+            <div class="footer-left">
+                <span>XAI Documentation &mdash; Graduation Project</span>
+            </div>
+            <div class="footer-right">
+                <span>2026</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Theme toggle logic
+        const themeToggle = document.getElementById('theme-toggle');
+        const THEME_KEY = 'xai-theme';
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            themeToggle.textContent = theme === 'dark' ? '🌙' : '☀️';
+        }
+        themeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            const next = current === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            localStorage.setItem(THEME_KEY, next);
+        });
+        const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+        applyTheme(savedTheme);
+    </script>
+    <script src="/static/script.js"></script>
+</body>
+
+</html>

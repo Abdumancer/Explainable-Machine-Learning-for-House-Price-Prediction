@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Analytics & XAI Insights</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .analytics-container {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .analytics-nav {
+            position: sticky;
+            top: 1.5rem;
+            height: fit-content;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .analytics-nav-item {
+            padding: 0.8rem 1rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-2);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            background: var(--surface-2);
+        }
+
+        .analytics-nav-item:hover {
+            color: var(--text-1);
+            background: rgba(79, 142, 247, 0.1);
+            border-color: var(--border-hover);
+        }
+
+        .analytics-nav-item.active {
+            color: var(--accent);
+            background: rgba(79, 142, 247, 0.12);
+            border-color: var(--accent);
+            font-weight: 700;
+        }
+
+        .analytics-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            padding-bottom: 5rem;
+        }
+
+        .section-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow);
+        }
+
+        .section-header {
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--text-1), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-header p {
+            color: var(--text-2);
+            font-size: 0.9rem;
+            margin-top: 0.4rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .plot-container {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            border: 1px solid var(--border);
+            transition: transform 0.3s;
+        }
+
+        .plot-container:hover {
+            transform: scale(1.02);
+            border-color: var(--accent);
+        }
+
+        .plot-img {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            display: block;
+            cursor: zoom-in;
+            transition: transform 0.2s;
+        }
+
+        .plot-img:hover {
+            transform: scale(1.02);
+        }
+
+        .plot-caption {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--text-2);
+        }
+
+        .plot-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-1);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .highlight-text {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-mini-card {
+            background: var(--surface-2);
+            padding: 1.2rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .metric-mini-card .val {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--positive);
+            margin: 0.3rem 0;
+        }
+
+        .metric-mini-card .label {
+            font-size: 0.7rem;
+            color: var(--text-2);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        @media (max-width: 1024px) {
+            .analytics-container {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-nav {
+                display: none;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="app-wrapper">
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-area">
+                    <div class="logo-mark">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                            <path d="M3 10.5L12 3l9 7.5V21H3V10.5z" fill="rgba(255,255,255,0.9)" />
+                            <circle cx="17" cy="8" r="3.5" fill="url(#g1)" />
+                            <defs>
+                                <linearGradient id="g1" x1="13.5" y1="4.5" x2="20.5" y2="11.5"
+                                    gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#10d9a0" />
+                                    <stop offset="1" stop-color="#4f8ef7" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div class="logo-text-block">
+                        <span class="logo-brand">XAI Predict</span>
+                        <span class="logo-tagline">Deep Insights · Model Analytics</span>
+                    </div>
+                </div>
+                <nav class="header-nav">
+                    <a class="nav-link" href="/">Dashboard</a>
+                    <a class="nav-link nav-link-active" href="/analytics">Analytics</a>
+                    <a class="nav-link" href="/documentation">Documentation</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button class="theme-toggle" id="theme-toggle">🌙</button>
+            </div>
+        </header>
+
+        <div class="analytics-container">
+            <aside class="analytics-nav">
+                <a href="#overview" class="analytics-nav-item active">Performance Overview</a>
+                <a href="#eda" class="analytics-nav-item">Data Insights (EDA)</a>
+                <a href="#interpretability" class="analytics-nav-item">XAI - Global SHAP</a>
+                <a href="#diagnostics" class="analytics-nav-item">Model Diagnostics</a>
+                <a href="#optimization" class="analytics-nav-item">Tuning & Optimization</a>
+            </aside>
+
+            <main class="analytics-content">
+
+                <!-- SECTION: OVERVIEW -->
+                <section id="overview" class="section-card">
+                    <div class="section-header">
+                        <h2>Performance Overview</h2>
+                        <p>Comparative analysis of champion models and baseline performance metrics.</p>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-mini-card">
+                            <div class="label">Best R² Score</div>
+                            <div class="val" id="best-r2">0.912</div>
+                            <div class="label" style="color:var(--accent)">XGBoost</div>
+                        </div>
+                        <div class="metric-mini-card">
+                            <div class="label">Avg RMSE</div>
+                            <div class="val" style="color:var(--accent)">3.41</div>
+                            <div class="label">Across Models</div>
+                        </div>
+                        <div class="metric-mini-card">
+                            <div class="label">Optimization Gain</div>
+                            <div class="val" style="color:#f59e0b">+8.4%</div>
+                            <div class="label">Error Reduction</div>
+                        </div>
+                        <div class="metric-mini-card">
+                            <div class="label">Features Used</div>
+                            <div class="val">13</div>
+                            <div class="label">Boston Dataset</div>
+                        </div>
+                    </div>
+
+                    <div class="plot-container">
+                        <div class="plot-title">📊 Base Models: CV vs Test RMSE</div>
+                        <img src="/results/evaluation/base_models_cv_comparison.png" class="plot-img"
+                            alt="Base Comparison">
+                        <p class="plot-caption">
+                            This chart compares the <span class="highlight-text">Cross-Validation RMSE</span> (training
+                            robustness) against the <span class="highlight-text">Test RMSE</span> (unseen data
+                            performance).
+                            Consistency between these two bars indicates that the model is generalizing well and not
+                            overfitting to the training set.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- SECTION: EDA -->
+                <section id="eda" class="section-card">
+                    <div class="section-header">
+                        <h2>Exploratory Data Analysis</h2>
+                        <p>Understanding the underlying patterns and correlations in the Boston Housing dataset.</p>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="plot-container">
+                            <div class="plot-title">🔥 Feature Correlation Matrix</div>
+                            <img src="/results/eda/correlation_matrix.png" class="plot-img" alt="Correlation">
+                            <p class="plot-caption">
+                                The heatmap reveals multi-collinearity and key drivers. Note the strong negative
+                                correlation between <span class="highlight-text">LSTAT</span> and price,
+                                and the strong positive correlation with <span class="highlight-text">RM</span> (rooms).
+                            </p>
+                        </div>
+                        <div class="plot-container">
+                            <div class="plot-title">🏠 Price Distribution (MEDV)</div>
+                            <img src="/results/eda/price_distribution.png" class="plot-img" alt="Distribution">
+                            <p class="plot-caption">
+                                The target variable distribution shows a slight right skew with a peak at the $50k cap.
+                                Understanding this distribution is crucial for choosing the right loss function in our
+                                regression models.
+                            </p>
+                        </div>
+                    </div>
+
+
+                </section>
+
+                <!-- SECTION: INTERPRETABILITY -->
+                <section id="interpretability" class="section-card">
+                    <div class="section-header">
+                        <h2>Global Interpretability (SHAP)</h2>
+                        <p>SHAP (SHapley Additive exPlanations) summary plots for global feature importance.</p>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="plot-container">
+                            <div class="plot-title">🛡️ XGBoost SHAP Summary</div>
+                            <img src="/results/interpretability/xgboost_shap_summary.png" class="plot-img"
+                                alt="XGB SHAP">
+                            <p class="plot-caption">
+                                For XGBoost, <span class="highlight-text">LSTAT</span> and <span
+                                    class="highlight-text">RM</span> are dominant.
+                                High values of RM (red dots) push the price up significantly, while high LSTAT pushes it
+                                down.
+                            </p>
+                        </div>
+                        <div class="plot-container">
+                            <div class="plot-title">🌲 Random Forest SHAP Summary</div>
+                            <img src="/results/interpretability/random_forest_shap_summary.png" class="plot-img"
+                                alt="RF SHAP">
+                            <p class="plot-caption">
+                                Random Forest shows a similar importance hierarchy but often captures smoother
+                                transitions for the <span class="highlight-text">DIS</span> (distance) feature.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="plot-container" style="margin-top:1.5rem">
+                        <div class="plot-title">🧠 Neural Network SHAP Summary</div>
+                        <img src="/results/interpretability/neural_network_shap_summary.png" class="plot-img"
+                            alt="NN SHAP">
+                        <p class="plot-caption">
+                            SHAP analysis on the Deep Learning model reveals how the non-linear transformations treat
+                            demographics (<span class="highlight-text">B</span>) and pollution (<span
+                                class="highlight-text">NOX</span>)
+                            differently than tree-based models.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- SECTION: DIAGNOSTICS -->
+                <section id="diagnostics" class="section-card">
+                    <div class="section-header">
+                        <h2>Model Diagnostics</h2>
+                        <p>Residual analysis and learning curves to detect bias, variance, and model health.</p>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="plot-container">
+                            <div class="plot-title">📉 XGBoost Residual Analysis</div>
+                            <img src="/results/evaluation/xgboost_residual_analysis.png" class="plot-img"
+                                alt="XGB Residuals">
+                            <p class="plot-caption">
+                                Residuals vs. Predicted values should be randomly distributed. Any pattern here would
+                                suggest the model is missing some systemic information.
+                            </p>
+                        </div>
+                        <div class="plot-container">
+                            <div class="plot-title">📉 Random Forest Residual Analysis</div>
+                            <img src="/results/evaluation/random_forest_residual_analysis.png" class="plot-img"
+                                alt="RF Residuals">
+                            <p class="plot-caption">
+                                Random Forest residuals vs. Predicted values.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="margin-top:1.5rem">
+                        <div class="plot-container">
+                            <div class="plot-title">📉 Neural Network Residual Analysis</div>
+                            <img src="/results/evaluation/neural_network_residual_analysis.png" class="plot-img"
+                                alt="NN Residuals">
+                            <p class="plot-caption">
+                                Neural Network residuals vs. Predicted values.
+                            </p>
+                        </div>
+                        <div class="plot-container">
+                            <div class="plot-title">📉 Linear Regression Residual Analysis</div>
+                            <img src="/results/evaluation/linear_regression_residual_analysis.png" class="plot-img"
+                                alt="LR Residuals">
+                            <p class="plot-caption">
+                                Linear Regression residuals vs. Predicted values.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="margin-top:1.5rem">
+                        <div class="plot-container">
+                            <div class="plot-title">📘 XGBoost Learning Curve</div>
+                            <img src="/results/evaluation/xgboost_learning_curve.png" class="plot-img"
+                                alt="XGB Learning">
+                            <p class="plot-caption">
+                                The learning curve shows how RMSE improves with more data. The narrow gap between
+                                training and CV curves confirms low variance (no overfitting).
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION: OPTIMIZATION -->
+                <section id="optimization" class="section-card">
+                    <div class="section-header">
+                        <h2>Hyperparameter Optimization</h2>
+                        <p>Results from Bayesian Optimization and Randomized Search across all model architectures.</p>
+                    </div>
+
+                    <div class="plot-container">
+                        <div class="plot-title">🚀 Optimization Method Comparison</div>
+                        <img src="/results/tuning/optimization_comparison_methods.png" class="plot-img"
+                            alt="Tuning Comparison">
+                        <p class="plot-caption">
+                            We compared <span class="highlight-text">Bayesian Optimization</span> (Search for the best)
+                            against <span class="highlight-text">Random Search</span>.
+                            Bayesian optimization consistently found better hyperparameter sets in fewer iterations by
+                            building a surrogate model of the objective function.
+                        </p>
+                    </div>
+
+                    <div class="plot-container" style="margin-top:1.5rem">
+                        <div class="plot-title">🏆 Base vs. Tuned Performance</div>
+                        <img src="/results/evaluation/base_vs_tuned_rmse.png" class="plot-img" alt="Tuned vs Base">
+                        <p class="plot-caption">
+                            The final "Apples-to-Apples" comparison. Tuning provided the most significant boost for
+                            <span class="highlight-text">Neural Networks</span> and <span
+                                class="highlight-text">XGBoost</span>,
+                            ensuring we deploy the most accurate engine possible.
+                        </p>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+
+        <footer class="app-footer">
+            <div class="footer-left">
+                <span class="footer-logo">XAI</span>
+                <span>Graduation Project Analytics Dashboard &mdash; 2026</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Simple scroll spy for navigation
+        const sections = document.querySelectorAll('section');
+        const navItems = document.querySelectorAll('.analytics-nav-item');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === `#${current}`) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // Theme toggle logic (sync with main page)
+        const themeToggle = document.getElementById('theme-toggle');
+        const THEME_KEY = 'xai-theme';
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            themeToggle.textContent = theme === 'dark' ? '🌙' : '☀️';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            const next = current === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            localStorage.setItem(THEME_KEY, next);
+        });
+
+        const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+        applyTheme(savedTheme);
+    </script>
+    <script src="/static/script.js"></script>
+</body>
+
+</html>

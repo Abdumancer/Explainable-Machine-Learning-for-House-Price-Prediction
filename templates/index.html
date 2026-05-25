@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XAI House Price Prediction System</title>
+    <meta name="description" content="AI-powered, explainable Boston house price prediction system">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="app-wrapper">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-left">
+                <!-- Logo -->
+                <div class="logo-area">
+                    <div class="logo-mark">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                            <path d="M3 10.5L12 3l9 7.5V21H3V10.5z" fill="rgba(255,255,255,0.9)" />
+                            <rect x="9" y="14" width="6" height="7" rx="1" fill="rgba(255,255,255,0.5)" />
+                            <circle cx="17" cy="8" r="3.5" fill="url(#g1)" />
+                            <path d="M15.5 8h3M17 6.5v3" stroke="white" stroke-width="1.2" stroke-linecap="round" />
+                            <defs>
+                                <linearGradient id="g1" x1="13.5" y1="4.5" x2="20.5" y2="11.5"
+                                    gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#10d9a0" />
+                                    <stop offset="1" stop-color="#4f8ef7" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div class="logo-text-block">
+                        <span class="logo-brand">XAI Predict</span>
+                        <span class="logo-tagline">Boston Housing · Explainable AI</span>
+                    </div>
+                    <span class="logo-version-tag">v2.0</span>
+                </div>
+                <!-- Nav -->
+                <nav class="header-nav" aria-label="Main navigation">
+                    <a class="nav-link nav-link-active" href="/">Dashboard</a>
+                    <a class="nav-link" href="/analytics">Analytics</a>
+                    <a class="nav-link" href="/documentation">Documentation</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <!-- Live status -->
+                <div class="status-pill">
+                    <span class="status-dot"></span>
+                    <span>Live Model</span>
+                </div>
+                <!-- Theme toggle -->
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode"
+                    title="Toggle light/dark mode">🌙</button>
+                <!-- Active model badge -->
+                <div class="model-badge" id="active-model-badge">
+                    <span class="badge-dot"></span>
+                    <span id="active-model-name">XGBoost</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN GRID -->
+        <main class="main-grid">
+
+            <!-- ═══════════════════════════════════════
+                 LEFT PANEL — Feature Inputs
+            ════════════════════════════════════════ -->
+            <section class="panel input-panel">
+                <div class="panel-header">
+                    <h2>Enter House Features</h2>
+                    <p class="panel-sub">Drag sliders or click on values</p>
+                </div>
+
+                <form id="prediction-form">
+                    <div class="feature-groups-wrap">
+                        <!-- GROUP: Structural -->
+                        <div class="feature-group">
+                            <div class="group-label">
+                                <span class="group-icon">🏠</span> Structural Features
+                            </div>
+
+                            <div class="feature-row" id="row-RM">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Number of Rooms</span>
+                                        <span class="feat-code">RM</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Average number of rooms per dwelling. More rooms generally indicate higher value. Ranges from 3 to 9 in the Boston dataset.">?</button>
+                                    </div>
+                                    <div class="feat-val-badge"><span id="val-RM">6</span> rooms</div>
+                                </div>
+                                <input type="range" id="RM" min="3" max="9" step="1" value="6" class="slider">
+                                <div class="slider-labels"><span>3</span><span>9</span></div>
+                                <input type="hidden" id="RM-num" value="6">
+                            </div>
+
+                            <div class="feature-row" id="row-AGE">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Old Building Ratio</span>
+                                        <span class="feat-code">AGE</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Proportion of owner-occupied units built prior to 1940 (%). A high value indicates an older neighborhood.">?</button>
+                                    </div>
+                                    <div class="feat-val-badge"><span id="val-AGE">65</span>%</div>
+                                </div>
+                                <input type="range" id="AGE" min="0" max="100" step="1" value="65" class="slider">
+                                <div class="slider-labels"><span>New</span><span>Old</span></div>
+                                <input type="hidden" id="AGE-num" value="65">
+                            </div>
+                        </div>
+
+                        <!-- GROUP: Location -->
+                        <div class="feature-group">
+                            <div class="group-label">
+                                <span class="group-icon">📍</span> Location &amp; Accessibility
+                            </div>
+
+                            <div class="feature-row" id="row-DIS">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Distance to Business Centers</span>
+                                        <span class="feat-code">DIS</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Weighted distances to 5 Boston employment centers. Low value = close to center, high value = suburban/remote area.">?</button>
+                                    </div>
+                                    <div class="feat-val-badge"><span id="val-DIS">4.0</span> idx</div>
+                                </div>
+                                <input type="range" id="DIS" min="1" max="13" step="0.1" value="4.0" class="slider">
+                                <div class="slider-labels"><span>Close</span><span>Far</span></div>
+                                <input type="hidden" id="DIS-num" value="4.0">
+                            </div>
+
+                            <div class="feature-row" id="row-RAD">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Highway Access Index</span>
+                                        <span class="feat-code">RAD</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Index of accessibility to radial highways (1–24). Higher value means easier access to major roads.">?</button>
+                                    </div>
+                                    <div class="feat-val-badge"><span id="val-RAD">1</span>/24</div>
+                                </div>
+                                <input type="range" id="RAD" min="1" max="24" step="1" value="1" class="slider">
+                                <div class="slider-labels"><span>1</span><span>24</span></div>
+                                <input type="hidden" id="RAD-num" value="1">
+                            </div>
+
+                            <div class="feature-row" id="row-CHAS">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Charles River Side</span>
+                                        <span class="feat-code">CHAS</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Whether the property borders the Charles River. Riverside locations are generally considered more valuable.">?</button>
+                                    </div>
+                                    <div class="chas-toggle">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="CHAS" value="0">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                        <span class="toggle-label" id="chas-label">No</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- GROUP: Environment -->
+                        <div class="feature-group">
+                            <div class="group-label">
+                                <span class="group-icon">🌿</span> Environmental Quality
+                            </div>
+
+                            <div class="feature-row" id="row-CRIM">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Crime Rate</span>
+                                        <span class="feat-code">CRIM</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Per capita crime rate by town. Low crime rate indicates safer and more expensive neighborhoods (range: 0–89).">?</button>
+                                    </div>
+                                    <div class="feat-val-badge"><span id="val-CRIM">0.02</span></div>
+                                </div>
+                                <input type="range" id="CRIM" min="0.006" max="89" step="0.01" value="0.02"
+                                    class="slider slider-danger">
+                                <div class="slider-labels"><span>Safe</span><span>Risky</span></div>
+                                <input type="hidden" id="CRIM-num" value="0.02">
+                            </div>
+
+                            <div class="feature-row" id="row-NOX">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Air Pollution (NOx)</span>
+                                        <span class="feat-code">NOX</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Nitric oxides concentration (parts per 10 million). High value = polluted air. Areas near factories typically have higher values.">?</button>
+                                    </div>
+                                    <div class="feat-val-badge"><span id="val-NOX">0.538</span> ppm</div>
+                                </div>
+                                <input type="range" id="NOX" min="0.385" max="0.871" step="0.001" value="0.538"
+                                    class="slider slider-danger">
+                                <div class="slider-labels"><span>Clean</span><span>Polluted</span></div>
+                                <input type="hidden" id="NOX-num" value="0.538">
+                            </div>
+
+                            <div class="feature-row" id="row-INDUS">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Industrial Area Ratio</span>
+                                        <span class="feat-code">INDUS</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Proportion of non-retail business acres per town (%). High ratio generally lowers environmental quality and house prices.">?</button>
+                                    </div>
+                                    <div class="feat-val-badge"><span id="val-INDUS">2.31</span>%</div>
+                                </div>
+                                <input type="range" id="INDUS" min="0.46" max="27.74" step="0.01" value="2.31"
+                                    class="slider slider-danger">
+                                <div class="slider-labels"><span>Low</span><span>High</span></div>
+                                <input type="hidden" id="INDUS-num" value="2.31">
+                            </div>
+                        </div>
+
+                        <!-- GROUP: Economic -->
+                        <div class="feature-group">
+                            <div class="group-label">
+                                <span class="group-icon">💰</span> Economic Indicators
+                            </div>
+
+                            <div class="feature-row" id="row-LSTAT">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Low Income Rate</span>
+                                        <span class="feat-code">LSTAT</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Percentage of lower status population (%). One of the strongest price predictors: Low LSTAT = wealthy area = high price.">?</button>
+                                    </div>
+                                    <div class="feat-val-badge"><span id="val-LSTAT">4.9</span>%</div>
+                                </div>
+                                <input type="range" id="LSTAT" min="1.73" max="38" step="0.1" value="4.9"
+                                    class="slider slider-danger">
+                                <div class="slider-labels"><span>Wealthy</span><span>Poor</span></div>
+                                <input type="hidden" id="LSTAT-num" value="4.9">
+                            </div>
+
+                            <div class="feature-row" id="row-TAX">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Property Tax Rate</span>
+                                        <span class="feat-code">TAX</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Full-value property tax rate per $10,000. High-tax areas are generally close to business and industrial zones.">?</button>
+                                    </div>
+                                    <div class="feat-val-badge">$<span id="val-TAX">296</span></div>
+                                </div>
+                                <input type="range" id="TAX" min="187" max="711" step="1" value="296" class="slider">
+                                <div class="slider-labels"><span>187</span><span>711</span></div>
+                                <input type="hidden" id="TAX-num" value="296">
+                            </div>
+
+                            <div class="feature-row" id="row-PTRATIO">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Student/Teacher Ratio</span>
+                                        <span class="feat-code">PTRATIO</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Pupil-teacher ratio by town. Lower ratio = higher quality schools = more expensive area. A critical factor for families.">?</button>
+                                    </div>
+                                    <div class="feat-val-badge"><span id="val-PTRATIO">15.3</span></div>
+                                </div>
+                                <input type="range" id="PTRATIO" min="12.6" max="22" step="0.1" value="15.3"
+                                    class="slider">
+                                <div class="slider-labels"><span>Good Schools</span><span>Poor</span></div>
+                                <input type="hidden" id="PTRATIO-num" value="15.3">
+                            </div>
+
+                            <div class="feature-row" id="row-ZN">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Residential Zone Ratio</span>
+                                        <span class="feat-code">ZN</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Proportion of residential land zoned for lots over 25,000 sq ft (%). Large-lot zones typically indicate suburban and quiet residential areas.">?</button>
+                                    </div>
+                                    <div class="feat-val-badge"><span id="val-ZN">18</span>%</div>
+                                </div>
+                                <input type="range" id="ZN" min="0" max="100" step="1" value="18" class="slider">
+                                <div class="slider-labels"><span>0%</span><span>100%</span></div>
+                                <input type="hidden" id="ZN-num" value="18">
+                            </div>
+
+                            <div class="feature-row" id="row-B">
+                                <div class="feature-label-row">
+                                    <div class="feature-info">
+                                        <span class="feat-name">Demographic Index</span>
+                                        <span class="feat-code">B</span>
+                                        <button type="button" class="tooltip-btn"
+                                            data-tip="Demographic diversity index calculated as 1000(Bk - 0.63)². Higher value indicates a more homogeneous population structure.">?</button>
+                                    </div>
+                                    <div class="feat-val-badge"><span id="val-B">396.9</span></div>
+                                </div>
+                                <input type="range" id="B" min="0.32" max="396.9" step="0.1" value="396.9"
+                                    class="slider">
+                                <div class="slider-labels"><span>0.32</span><span>396.9</span></div>
+                                <input type="hidden" id="B-num" value="396.9">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="predict-btn" id="submit-btn">
+                        <span class="btn-icon">⚡</span>
+                        <span class="btn-text">Predict Price &amp; Explain</span>
+                        <span class="btn-spinner" id="btn-spinner"></span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- ═══════════════════════════════════════
+                 RIGHT PANEL — Results
+            ════════════════════════════════════════ -->
+            <section class="panel results-panel">
+
+                <div class="results-top-row">
+                    <!-- PRICE -->
+                    <div class="price-card price-card-compact">
+                        <div class="price-label">Predicted Price</div>
+                        <div class="price-display">
+                            <span class="price-currency">$</span>
+                            <span id="price-result" class="price-value">–</span>
+                        </div>
+                        <div class="price-range" id="price-range-text"></div>
+
+                    </div>
+
+                    <!-- MODEL INFO -->
+                    <div class="info-block info-block-tight" id="model-info-block">
+                        <div class="info-block-header">
+                            <span class="info-icon">🤖</span>
+                            <h3>Select Prediction Model</h3>
+                        </div>
+                        <p class="model-select-hint">Click a model card to switch the active prediction model</p>
+                        <div class="model-cards-row" id="model-cards-row">
+                            <div class="model-card active" data-model="XGBoost" id="mc-XGBoost">
+                                <div class="mc-name">XGBoost</div>
+                            </div>
+                            <div class="model-card" data-model="Random Forest" id="mc-Random-Forest">
+                                <div class="mc-name">Random Forest</div>
+                            </div>
+                            <div class="model-card" data-model="Linear Regression" id="mc-Linear-Regression">
+                                <div class="mc-name">Linear Reg.</div>
+                            </div>
+                            <div class="model-card" data-model="Neural Network" id="mc-Neural-Network">
+                                <div class="mc-name">Neural Network</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODEL METRICS TABLE -->
+                <div class="info-block info-block-tight" id="metrics-block">
+                    <div class="info-block-header">
+                        <span class="info-icon">📊</span>
+                        <h3>Model Performance Metrics</h3>
+                    </div>
+                    <div class="metrics-table-wrap">
+                        <table class="metrics-table" id="metrics-table">
+                            <thead>
+                                <tr>
+                                    <th>Model</th>
+                                    <th>R² <span class="th-tip" title="Closer to 1 = perfect">↑</span></th>
+                                    <th>RMSE <span class="th-tip" title="Lower = better (in $1000s)">↓</span></th>
+                                    <th>MAE <span class="th-tip" title="Mean absolute error ($1000s)">↓</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="metrics-tbody">
+                                <tr>
+                                    <td colspan="4" class="loading-row">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="results-xai-row">
+                    <!-- LIME EXPLANATION -->
+                    <div class="info-block info-block-tight xai-panel">
+                        <div class="info-block-header">
+                            <span class="info-icon">🔍</span>
+                            <h3>LIME — Local Explanation</h3>
+                        </div>
+                        <p class="lime-subtitle">Approximate local influence of each feature on this prediction</p>
+                        <div id="explanation-bars" class="xai-bars-scroll">
+                            <div class="lime-placeholder">
+                                <div class="lime-placeholder-icon">⚡</div>
+                                <p>Run a prediction to see explanations here</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SHAP EXPLANATION -->
+                    <div class="info-block info-block-tight shap-block xai-panel">
+                        <div class="info-block-header">
+                            <span class="info-icon">📈</span>
+                            <h3>SHAP — This Prediction</h3>
+                        </div>
+                        <p class="lime-subtitle">Additive SHAP contributions (compare with LIME beside)</p>
+                        <div id="shap-bars" class="xai-bars-scroll">
+                            <div class="lime-placeholder">
+                                <div class="lime-placeholder-icon">⚡</div>
+                                <p>Run a prediction to see SHAP bars here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <div class="footer-left">
+                <span class="footer-logo">XAI</span>
+                <span>Explainable AI — Boston House Price Prediction</span>
+            </div>
+            <div class="footer-right">
+                <span class="footer-chip">LIME</span>
+                <span class="footer-chip">SHAP</span>
+                <span class="footer-chip">XGBoost</span>
+                <span class="footer-chip">Neural Network</span>
+                <span>Graduation Project &mdash; 2026</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- TOOLTIP POPUP -->
+    <div class="tooltip-popup" id="tooltip-popup"></div>
+
+    <script src="/static/script.js"></script>
+</body>
+
+</html>
